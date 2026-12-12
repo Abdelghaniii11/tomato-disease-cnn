@@ -187,8 +187,8 @@ pip install -r requirements.txt
 python scripts/test_field.py
 ```
 
-**Poids du modèle** : *à compléter (lien de téléchargement ou GitHub Release)*.
-
+**Poids du modèle** : [best_resnet18_noaug.pt](https://github.com/Abdelghaniii11/tomato-disease-cnn/releases/download/v1.0/best_resnet18_noaug.pt
+)
 ## 9. Structure du dépôt
 
 ```
@@ -204,7 +204,6 @@ tomato-disease-cnn/
     ├── gradcam_exemples.png
     ├── gradcam_erreurs.png
     ├── field_test.png
-    └── field_sources.md
 ```
 
 ## 10. Références
