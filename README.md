@@ -4,8 +4,6 @@
 
 ![Python](https://img.shields.io/badge/Python-3.9%2B-blue)
 ![PyTorch](https://img.shields.io/badge/PyTorch-ResNet18-red)
-![Status](https://img.shields.io/badge/statut-projet%20d'étude-lightgrey)
-
 **Résultat principal.** Un ResNet18 pré-entraîné atteint un **F1 macro de 0,99** sur le jeu de test PlantVillage, contre 0,94 pour un CNN de base. **Ce score ne se transfère pas aux conditions réelles** : sur 10 photos externes, seules 2 sont correctement classées (voir [Limites](#6-limites-et-évaluation-en-conditions-réelles)).
 
 ---
