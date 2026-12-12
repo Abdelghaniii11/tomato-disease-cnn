@@ -4,6 +4,7 @@
 
 ![Python](https://img.shields.io/badge/Python-3.9%2B-blue)
 ![PyTorch](https://img.shields.io/badge/PyTorch-ResNet18-red)
+
 **Résultat principal.** Un ResNet18 pré-entraîné atteint un **F1 macro de 0,99** sur le jeu de test PlantVillage, contre 0,94 pour un CNN de base. **Ce score ne se transfère pas aux conditions réelles** : sur 10 photos externes, seules 2 sont correctement classées (voir [Limites](#6-limites-et-évaluation-en-conditions-réelles)).
 
 ---
@@ -44,7 +45,7 @@ Questions étudiées :
 - **Déséquilibre** : de 56 images de test pour *Mosaic virus* à 804 pour *Yellow Leaf Curl Virus*, d'où le choix du **F1 macro** comme métrique principale.
 - **Découpage** stratifié (graine 42), fait **avant** tout entraînement : 70 % train (12 712), 15 % validation (2 724), 15 % test (2 724). Le jeu de test n'est utilisé que pour l'évaluation finale ; la validation sert à sélectionner le meilleur modèle.
 
-> Les images PlantVillage sont photographiées en laboratoire, feuille isolée sur fond uniforme (voir [Limites](#6-limites-et-évaluation-en-conditions-réelles)). Le découpage est aléatoire au niveau des images : si plusieurs photos proviennent de la même feuille, des quasi-doublons peuvent se trouver à la fois dans le train et le test, ce qui peut gonfler les scores. Je n'ai pas pu vérifier ce point.
+> Les images PlantVillage sont photographiées en laboratoire, feuille isolée sur fond uniforme (voir [Limites](#6-limites-et-évaluation-en-conditions-réelles)). Le découpage est aléatoire au niveau des images : si plusieurs photos proviennent de la même feuille, des quasi-doublons peuvent se trouver à la fois dans le train et le test, ce qui peut gonfler les scores. Ce point n'a pas été vérifié.
 
 ## 3. Méthodologie
 
@@ -133,7 +134,7 @@ Pour mesurer la généralisation, le modèle a été testé sur **10 photos hors
 | tomato_target_spot_Corynespora | Target Spot | Septoria leaf spot | 0,99 | Non |
 | tomato_yellow_leaf_curl_virus | Yellow Leaf Curl Virus | Yellow Leaf Curl Virus | 0,45 | Oui (ex æquo avec Septoria : 0,45) |
 
-Sources et licences des images : *à compléter (voir `results/field_sources.md`)*.
+Les photos proviennent de pages web publiques. Elles restent la propriété de leurs auteurs et ne sont pas redistribuées individuellement dans ce dépôt : la figure ci-dessus n'est fournie qu'à titre d'illustration des résultats. La classe annoncée est celle indiquée par la page d'origine.
 
 ### Ce que ce test montre
 
@@ -145,7 +146,7 @@ Sources et licences des images : *à compléter (voir `results/field_sources.md`
 ### Limites de ce test
 
 - **10 images seulement**, une par classe : c'est une observation qualitative, **aucun pourcentage de performance ne doit en être déduit**.
-- **Étiquettes issues des sources web** (noms de fichiers et pages d'origine), **non vérifiées par un expert** en phytopathologie.
+- **Étiquettes issues des sources web**, **non vérifiées par un expert** en phytopathologie.
 - Un seul modèle testé (sans augmentation). Le modèle avec augmentation pourrait se comporter différemment, ce qui n'a pas été vérifié.
 - Les causes de l'échec (fond de végétation, éclairage, cadrage, plante entière, résolution) **n'ont pas été séparées** expérimentalement.
 
@@ -158,7 +159,7 @@ Sources et licences des images : *à compléter (voir `results/field_sources.md`
 
 ## 7. Pistes d'amélioration
 
-1. **Données de terrain** : fine-tuning ou entraînement sur un jeu d'images prises en conditions réelles (par exemple PlantDoc, dont le contenu et la licence sont à vérifier pour la tomate).
+1. **Données de terrain** : fine-tuning ou entraînement sur un jeu d'images prises en conditions réelles (par exemple PlantDoc, dont le contenu et la licence restent à vérifier pour la tomate).
 2. **Robustesse** : augmentation plus forte (fonds variés, recadrages aléatoires, changements d'éclairage), puis nouvelle comparaison sur photos réelles.
 3. **Détection ou segmentation de la feuille** avant classification, pour réduire l'influence du fond.
 4. **Calibration** (température scaling) et détection d'images hors distribution.
@@ -168,42 +169,47 @@ Sources et licences des images : *à compléter (voir `results/field_sources.md`
 
 ## 8. Reproduire le projet
 
-**Environnement** : Python 3.9+, GPU recommandé pour l'entraînement (Google Colab ou Kaggle, GPU T4). L'inférence sur quelques images fonctionne sur CPU.
+**Environnement** : Python 3.9+. Un GPU est nécessaire en pratique pour l'entraînement (Google Colab ou Kaggle, GPU T4) ; l'inférence sur quelques images fonctionne sur CPU.
 
 ```bash
-git clone https://github.com/<votre-compte>/tomato-disease-cnn.git
+git clone https://github.com/Abdelghaniii11/tomato-disease-cnn.git
 cd tomato-disease-cnn
 pip install -r requirements.txt
 ```
 
-**Données** : télécharger PlantVillage depuis Kaggle, puis placer le dossier `color` dans `data/` (ou ajouter le jeu de données directement dans un notebook Kaggle). Ne jamais versionner de jeton d'API.
+**Données** : télécharger [PlantVillage](https://www.kaggle.com/datasets/abdallahalidev/plantvillage-dataset) depuis Kaggle et le décompresser dans un dossier `data/` (le script y cherche automatiquement le dossier `color`). Ne jamais versionner de jeton d'API.
 
-**Entraînement et évaluation** : exécuter `notebooks/tomato_disease_cnn.ipynb` dans l'ordre.
+**Entraînement et évaluation** (CNN de base, ResNet18 avec et sans augmentation, Grad-CAM) :
+
+```bash
+python scripts/train.py --data-dir data
+```
+
+Les poids sont enregistrés à la racine (`best_cnn.pt`, `best_resnet18.pt`, `best_resnet18_noaug.pt`) et les figures dans `results/`. Sous Windows, ajouter `--workers 0` en cas d'erreur liée au chargement des données.
 
 **Inférence sur vos propres photos** :
 
 ```bash
-# placer best_resnet18_noaug.pt à la racine et vos images dans field/
+# placer best_resnet18_noaug.pt à la racine et vos images dans un dossier field/
 python scripts/test_field.py
 ```
 
-**Poids du modèle** : [best_resnet18_noaug.pt](https://github.com/Abdelghaniii11/tomato-disease-cnn/releases/download/v1.0/best_resnet18_noaug.pt
-)
+**Poids du modèle** : [best_resnet18_noaug.pt](https://github.com/Abdelghaniii11/tomato-disease-cnn/releases/download/v1.0/best_resnet18_noaug.pt)
+
 ## 9. Structure du dépôt
 
 ```
 tomato-disease-cnn/
 ├── README.md
 ├── requirements.txt
-├── notebooks/
-│   └── tomato_disease_cnn.ipynb
 ├── scripts/
+│   ├── train.py
 │   └── test_field.py
 └── results/
     ├── confusion_baseline.png
     ├── gradcam_exemples.png
     ├── gradcam_erreurs.png
-    ├── field_test.png
+    └── field_test.png
 ```
 
 ## 10. Références
@@ -215,4 +221,4 @@ tomato-disease-cnn/
 ## 11. Auteur
 
 **Abdelghani EL KHCHIN**
-
+Contact : abdelghani4elkhchin@gmail.com · GitHub : [Abdelghaniii11](https://github.com/Abdelghaniii11)
